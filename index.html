@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan Nasi Ayam</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 16px;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 460px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      text-align: center;
+      color: #d97706;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #374151;
+    }
+    .tab-btn.active {
+      background: #d97706;
+      color: #fff;
+      border-color: #d97706;
+    }
+    .menu-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .menu-card h4 { margin: 0 0 4px 0; font-size: 16px; }
+    .menu-card small { color: #6b7280; display: block; margin-bottom: 10px; }
+    .qty-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .price { font-weight: 700; color: #b45309; font-size: 16px; }
+    input[type="text"], input[type="tel"], input[type="number"], input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      margin-top: 6px;
+      font-size: 15px;
+    }
+    input[type="number"] { width: 80px; margin-top: 0; text-align: center; font-weight: bold; }
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      display: block;
+      margin-top: 12px;
+    }
+    .total-bar {
+      text-align: right;
+      font-weight: 800;
+      font-size: 18px;
+      margin: 14px 0;
+      color: #111827;
+    }
+    button.btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      color: #fff;
+    }
+    button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-green { background: #16a34a; }
+    .btn-amber { background: #d97706; }
+    .btn-blue { background: #2563eb; }
+    .btn-red { background: #dc2626; }
+    .btn-outline {
+      background: #fff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+    .btn-copy {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 12px;
+      margin-top: 0;
+      background: #e5e7eb;
+      color: #111827;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .ticket {
+      border: 2px dashed #d97706;
+      background: #fffbeb;
+      padding: 16px;
+      border-radius: 14px;
+      margin-top: 16px;
+      text-align: center;
+    }
+    .order-no {
+      font-size: 30px;
+      font-weight: 900;
+      color: #b45309;
+      letter-spacing: 1.5px;
+      margin: 6px 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      margin: 6px 0;
+    }
+    .badge.ready { background: #dcfce7; color: #166534; }
+    .badge.done { background: #fee2e2; color: #991b1b; }
+    .badge.sent { background: #dbeafe; color: #1e40af; }
+    .info-box {
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.65;
+      background: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #fde68a;
+      margin: 12px 0;
+    }
+    .pay-box {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .pay-box img {
+      max-width: 200px;
+      border-radius: 8px;
+      margin: 8px auto;
+      display: block;
+      border: 1px solid #eee;
+    }
+    .bank-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .qr-ticket img {
+      margin: 8px auto;
+      display: block;
+      border-radius: 8px;
+      background: #fff;
+      padding: 6px;
+      border: 1px solid #e5e7eb;
+    }
+    .staff-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #d1d5db;
+    }
+    .hidden { display: none; }
+    .warning-done {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .small-link {
+      font-size: 12px;
+      color: #6b7280;
+      text-decoration: underline;
+      cursor: pointer;
+      display: inline-block;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🍗 Pesanan Nasi Ayam</h2>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('order')">Buat Pesanan</button>
+      <button class="tab-btn" onclick="showTab('status')">Tiket / Resit</button>
+    </div>
+
+    <!-- TAB 1: BORANG PESANAN -->
+    <div id="tab-order">
+      <div class="menu-card">
+        <h4>Nasi Ayam Bajet</h4>
+        <small>Ala carte • Saiz hidangan biasa (tanpa air)</small>
+        <div class="qty-row">
+          <span class="price">RM 7.00</span>
+          <input type="number" id="qty-bajet" value="0" min="0" onchange="kiraJumlah()" oninput="kiraJumlah()">
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <h4>Set Nasi Ayam + Air</h4>
+        <small>Potongan ayam lebih besar + termasuk minuman</small>
+        <div class="qty-row">
+          <span class="price">RM 10.00</span>
+          <input type="number" id="qty-set" value="0" min="0" onchange="kiraJumlah()" oninput="kiraJumlah()">
+        </div>
+      </div>
+
+      <div class="total-bar">
+        Jumlah: RM <span id="jumlah-papar">0.00</span>
+      </div>
+
+      <label>Nama Penuh</label>
+      <input type="text" id="nama" placeholder="Contoh: Ali bin Abu">
+
+      <label>No. Telefon (WhatsApp)</label>
+      <input type="tel" id="telefon" placeholder="Contoh: 0123456789">
+
+      <label>Catatan (Pilihan)</label>
+      <input type="text" id="catatan" placeholder="Contoh: Kurang pedas / asing sos">
+
+      <button class="btn btn-green" id="btn-order" onclick="hantarPesanan()">Hantar Pesanan</button>
+    </div>
+
+    <!-- TAB 2: SEMAK ORDER, BAYARAN, UPLOAD RESIT & TIKET KAUNTER -->
+    <div id="tab-status" class="hidden">
+      <label style="margin-top:0;">Masukkan No. Order</label>
+      <input type="text" id="cari-order" placeholder="Contoh: NA-1234">
+      <button class="btn btn-amber" onclick="semakPesanan()">Semak Pesanan</button>
+
+      <div id="hasil-tiket" class="hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    // ================= TETAPAN PENIAGA =================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby9xOsTXJ6AIGKl-GdsPS2gDtBv4ofrbISOx5V_PHlnorbjSprwT3JVp4CtyQ709u73/exec';
+    const BANK_NAME = 'Maybank'; // Tukar nama bank anda
+    const BANK_ACC = '164445163670'; // Tukar no. akaun anda
+    const BANK_OWNER = 'Mohd Aizad Bin Mohd Sani'; // Tukar nama pemilik akaun
+    const QR_IMAGE_URL = 'https://drive.google.com/drive/u/0/folders/1zuHUAiGj-R_zhSxNjd5ipxBR5FRBrdhV'; // Letak link gambar QR DuitNow (pilihan, cth: 'qr-duitnow.png')
+    // ===================================================
+
+    let currentOrderData = null;
+
+    function showTab(tab) {
+      document.getElementById('tab-order').classList.toggle('hidden', tab !== 'order');
+      document.getElementById('tab-status').classList.toggle('hidden', tab !== 'status');
+      const btns = document.querySelectorAll('.tab-btn');
+      btns[0].classList.toggle('active', tab === 'order');
+      btns[1].classList.toggle('active', tab === 'status');
+    }
+
+    function kiraJumlah() {
+      const q1 = parseInt(document.getElementById('qty-bajet').value) || 0;
+      const q2 = parseInt(document.getElementById('qty-set').value) || 0;
+      document.getElementById('jumlah-papar').textContent = ((q1 * 7) + (q2 * 10)).toFixed(2);
+    }
+
+    async function hantarPesanan() {
+      const q1 = parseInt(document.getElementById('qty-bajet').value) || 0;
+      const q2 = parseInt(document.getElementById('qty-set').value) || 0;
+      const nama = document.getElementById('nama').value.trim();
+      const telefon = document.getElementById('telefon').value.trim();
+      const catatan = document.getElementById('catatan').value.trim();
+
+      if (q1 + q2 === 0) return alert('Sila pilih sekurang-kurangnya 1 menu.');
+      if (!nama || !telefon) return alert('Sila isi Nama dan No. Telefon.');
+
+      let senaraiMenu = [];
+      if (q1 > 0) senaraiMenu.push(`Nasi Ayam Bajet x${q1}`);
+      if (q2 > 0) senaraiMenu.push(`Set Nasi Ayam + Air x${q2}`);
+
+      const btn = document.getElementById('btn-order');
+      btn.disabled = true;
+      btn.textContent = 'Menghantar...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'newOrder',
+            nama, telefon,
+            menu: senaraiMenu.join(', '),
+            kuantiti: q1 + q2,
+            jumlah: (q1 * 7) + (q2 * 10),
+            catatan
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          localStorage.setItem('lastOrder', data.noOrder);
+          document.getElementById('cari-order').value = data.noOrder;
+          showTab('status');
+          semakPesanan(data.noOrder);
+        } else {
+          alert('Ralat: ' + data.message);
+        }
+      } catch (err) {
+        alert('Gagal sambung ke server. Sila cuba lagi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Hantar Pesanan';
+      }
+    }
+
+    async function semakPesanan(orderIdOverride) {
+      const noOrder = (orderIdOverride || document.getElementById('cari-order').value).trim().toUpperCase();
+      if (!noOrder) return alert('Sila masukkan No. Order');
+
+      const box = document.getElementById('hasil-tiket');
+      box.classList.remove('hidden');
+      box.innerHTML = '<p style="text-align:center;">Memuatkan butiran pesanan...</p>';
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?noOrder=${encodeURIComponent(noOrder)}`);
+        const data = await res.json();
+        if (data.status !== 'success') {
+          box.innerHTML = `<p style="color:#dc2626; text-align:center; font-weight:600;">${data.message}</p>`;
+          return;
+        }
+        const o = data.order;
+        currentOrderData = o;
+
+        let badgeClass = 'badge';
+        if (o.statusPesanan === 'Resit Dihantar') badgeClass += ' sent';
+        if (o.statusPesanan === 'Sedia Diambil') badgeClass += ' ready';
+        if (o.statusPesanan === 'Sudah Diambil') badgeClass += ' done';
+
+        // Jana URL QR Code supaya staf scan terus buka tiket ini
+        const ticketUrl = window.location.origin + window.location.pathname + '?order=' + encodeURIComponent(o.noOrder);
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(ticketUrl)}`;
+
+        const isUnpaid = o.statusPesanan === 'Menunggu Bayaran';
+        const isPickedUp = o.statusPesanan === 'Sudah Diambil';
+        const savedPin = localStorage.getItem('staff_pin');
+
+        box.innerHTML = `
+          <div class="ticket">
+            <div style="font-size:12px; color:#6b7280; font-weight:600;">TUNJUKKAN TIKET INI DI KAUNTER</div>
+            <div class="order-no">${o.noOrder}</div>
+            <span class="${badgeClass}">${o.statusPesanan}</span>
+
+            ${isPickedUp ? `<div class="warning-done">⚠️ PESANAN INI SUDAH DIAMBIL</div>` : ''}
+
+            <div class="qr-ticket">
+              <img src="${qrApiUrl}" alt="QR Code Tiket" width="150" height="150">
+            </div>
+
+            <div class="info-box">
+              <strong>Nama:</strong> ${o.nama}<br>
+              <strong>No. Tel:</strong> ${o.telefon}<br>
+              <strong>Menu:</strong> ${o.menu}<br>
+              <strong>Jumlah:</strong> <span style="color:#b45309; font-weight:800;">RM ${Number(o.jumlah).toFixed(2)}</span><br>
+              ${o.catatan ? `<strong>Catatan:</strong> ${o.catatan}<br>` : ''}
+              <strong>Resit:</strong> ${o.linkResit ? `<a href="${o.linkResit}" target="_blank" style="color:#16a34a; font-weight:700;">Lihat Resit ✅</a>` : 'Belum dimuat naik'}
+            </div>
+
+            ${isUnpaid ? `
+              <!-- UBAH PESANAN (Hanya sebelum bayar) -->
+              <button class="btn btn-outline" onclick="toggleUbah()">✏️ Ubah Menu Pesanan</button>
+              <div id="borang-ubah" class="info-box hidden">
+                <div style="font-weight:700; margin-bottom:6px;">Kemaskini Kuantiti:</div>
+                <div class="qty-row" style="margin-bottom:8px;">
+                  <span>Nasi Ayam Bajet (RM7)</span>
+                  <input type="number" id="ubah-bajet" value="0" min="0">
+                </div>
+                <div class="qty-row" style="margin-bottom:8px;">
+                  <span>Set Nasi Ayam + Air (RM10)</span>
+                  <input type="number" id="ubah-set" value="0" min="0">
+                </div>
+                <input type="text" id="ubah-catatan" placeholder="Catatan baru (pilihan)" value="${o.catatan || ''}">
+                <button class="btn btn-amber" onclick="simpanUbah('${o.noOrder}')">Simpan Perubahan</button>
+              </div>
+
+              <!-- MAKLUMAT PEMBAYARAN -->
+              <div class="pay-box">
+                <div style="font-weight:700; font-size:14px;">Bayar RM ${Number(o.jumlah).toFixed(2)} ke:</div>
+                ${QR_IMAGE_URL ? `<img src="${QR_IMAGE_URL}" alt="QR DuitNow">` : ''}
+                <div style="font-size:13px; color:#374151; margin-top:4px;">${BANK_NAME} • ${BANK_OWNER}</div>
+                <div class="bank-row">
+                  <span>${BANK_ACC}</span>
+                  <button class="btn-copy" onclick="salinAkaun('${BANK_ACC.replace(/\s+/g, '')}')">Salin</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${!isPickedUp ? `
+              <!-- UPLOAD RESIT -->
+              <div style="text-align:left; margin-top:12px;">
+                <label style="margin-top:0;">${o.linkResit ? 'Muat Naik Semula Resit (Jika Perlu)' : 'Muat Naik Bukti Pembayaran (Gambar/PDF)'}</label>
+                <input type="file" id="file-resit" accept="image/*,application/pdf">
+                <button class="btn btn-blue" id="btn-upload" onclick="uploadResit('${o.noOrder}')">Hantar Resit Pembayaran</button>
+              </div>
+
+              <!-- BAHAGIAN STAF KAUNTER -->
+              <div class="staff-box">
+                <button class="btn btn-red" id="btn-pickup" onclick="sahkanDiambil('${o.noOrder}')">✅ Staf: Sahkan Sudah Diambil</button>
+                ${savedPin ? `<span class="small-link" onclick="padamPinStaf()">Log keluar PIN staf di telefon ini</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = '<p style="color:#dc2626; text-align:center;">Gagal memuatkan data dari server.</p>';
+      }
+    }
+
+    function salinAkaun(no) {
+      navigator.clipboard.writeText(no);
+      alert('No. akaun ' + no + ' berjaya disalin!');
+    }
+
+    function toggleUbah() {
+      document.getElementById('borang-ubah').classList.toggle('hidden');
+    }
+
+    async function simpanUbah(noOrder) {
+      const q1 = parseInt(document.getElementById('ubah-bajet').value) || 0;
+      const q2 = parseInt(document.getElementById('ubah-set').value) || 0;
+      const catatan = document.getElementById('ubah-catatan').value.trim();
+
+      if (q1 + q2 === 0) return alert('Sila pilih sekurang-kurangnya 1 menu.');
+      let senaraiMenu = [];
+      if (q1 > 0) senaraiMenu.push(`Nasi Ayam Bajet x${q1}`);
+      if (q2 > 0) senaraiMenu.push(`Set Nasi Ayam + Air x${q2}`);
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'updateOrder',
+            noOrder,
+            menu: senaraiMenu.join(', '),
+            kuantiti: q1 + q2,
+            jumlah: (q1 * 7) + (q2 * 10),
+            catatan
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          alert('Pesanan berjaya dikemaskini!');
+          semakPesanan(noOrder);
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert('Gagal kemaskini pesanan.');
+      }
+    }
+
+    function uploadResit(noOrder) {
+      const fileInput = document.getElementById('file-resit');
+      const file = fileInput.files[0];
+      if (!file) return alert('Sila pilih fail resit dahulu.');
+
+      const btn = document.getElementById('btn-upload');
+      btn.disabled = true;
+      btn.textContent = 'Memuat naik...';
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'uploadReceipt',
+              noOrder,
+              fileName: file.name,
+              mimeType: file.type,
+              fileData: base64Data
+            })
+          });
+          const data = await res.json();
+          if (data.status === 'success') {
+            alert('Resit berjaya dimuat naik!');
+            semakPesanan(noOrder);
+          } else {
+            alert('Gagal muat naik: ' + data.message);
+          }
+        } catch (err) {
+          alert('Ralat semasa muat naik resit.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Hantar Resit Pembayaran';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function sahkanDiambil(noOrder) {
+      let pin = localStorage.getItem('staff_pin');
+      if (!pin) {
+        pin = prompt('Masukkan PIN Staf (Hanya perlu sekali untuk telefon ini):');
+        if (!pin) return;
+      }
+
+      const btn = document.getElementById('btn-pickup');
+      btn.disabled = true;
+      btn.textContent = 'Mengesahkan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'markPickedUp',
+            noOrder,
+            pin
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          localStorage.setItem('staff_pin', pin);
+          alert('Disahkan! Pesanan ditanda SUDAH DIAMBIL pada ' + data.masaAmbil);
+          semakPesanan(noOrder);
+        } else if (data.status === 'wrong_pin') {
+          localStorage.removeItem('staff_pin');
+          alert('PIN staf salah! Sila cuba lagi.');
+        } else if (data.status === 'already_picked') {
+          alert('AMARAN: ' + data.message);
+          semakPesanan(noOrder);
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert('Gagal menyambung ke server.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Staf: Sahkan Sudah Diambil';
+      }
+    }
+
+    function padamPinStaf() {
+      localStorage.removeItem('staff_pin');
+      alert('PIN staf telah dipadam dari telefon ini.');
+      if (currentOrderData) semakPesanan(currentOrderData.noOrder);
+    }
+
+    // Auto buka tiket jika staf imbas QR (?order=NA-XXXX)
+    window.onload = () => {
+      const params = new URLSearchParams(window.location.search);
+      const orderParam = params.get('order');
+      if (orderParam) {
+        document.getElementById('cari-order').value = orderParam;
+        showTab('status');
+        semakPesanan(orderParam);
+      } else {
+        const last = localStorage.getItem('lastOrder');
+        if (last) document.getElementById('cari-order').value = last;
+      }
+    };
+  </script>
+</body>
+</html>
