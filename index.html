@@ -401,8 +401,9 @@
 
               <!-- MAKLUMAT PEMBAYARAN -->
               <div class="pay-box">
-                <div style="font-weight:700; font-size:14px;">Bayar RM ${Number(o.jumlah).toFixed(2)} ke:</div>${QR_IMAGE_URL ? `<img src="${QR_IMAGE_URL}" alt="QR DuitNow">` : ''}
-                <div style="font-size:13px; color:#374151; margin-top:4px;">${BANK_NAME} •${BANK_OWNER}</div>
+                <div style="font-weight:700; font-size:14px;">Bayar RM ${Number(o.jumlah).toFixed(2)} ke:</div>
+                ${QR_IMAGE_URL ? `<img src="${QR_IMAGE_URL}" alt="QR DuitNow">` : ''}
+                <div style="font-size:13px; color:#374151; margin-top:4px;">${BANK_NAME} • ${BANK_OWNER}</div>
                 <div class="bank-row">
                   <span>${BANK_ACC}</span>
                   <button class="btn-copy" onclick="salinAkaun('${BANK_ACC.replace(/\s+/g, '')}')">Salin</button>
@@ -476,4 +477,103 @@
     function uploadResit(noOrder) {
       const fileInput = document.getElementById('file-resit');
       const file = fileInput.files[0];
-      if (!file) return alert('Sila pilih fail
+      if (!file) return alert('Sila pilih fail resit dahulu.');
+
+      const btn = document.getElementById('btn-upload');
+      btn.disabled = true;
+      btn.textContent = 'Memuat naik...';
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'uploadReceipt',
+              noOrder,
+              fileName: file.name,
+              mimeType: file.type,
+              fileData: base64Data
+            })
+          });
+          const data = await res.json();
+          if (data.status === 'success') {
+            alert('Resit berjaya dimuat naik!');
+            semakPesanan(noOrder);
+          } else {
+            alert('Gagal muat naik: ' + data.message);
+          }
+        } catch (err) {
+          alert('Ralat semasa muat naik resit.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Hantar Resit Pembayaran';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function sahkanDiambil(noOrder) {
+      let pin = localStorage.getItem('staff_pin');
+      if (!pin) {
+        pin = prompt('Masukkan PIN Staf (Hanya perlu sekali untuk telefon ini):');
+        if (!pin) return;
+      }
+
+      const btn = document.getElementById('btn-pickup');
+      btn.disabled = true;
+      btn.textContent = 'Mengesahkan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'markPickedUp',
+            noOrder,
+            pin
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          localStorage.setItem('staff_pin', pin);
+          alert('Disahkan! Pesanan ditanda SUDAH DIAMBIL pada ' + data.masaAmbil);
+          semakPesanan(noOrder);
+        } else if (data.status === 'wrong_pin') {
+          localStorage.removeItem('staff_pin');
+          alert('PIN staf salah! Sila cuba lagi.');
+        } else if (data.status === 'already_picked') {
+          alert('AMARAN: ' + data.message);
+          semakPesanan(noOrder);
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert('Gagal menyambung ke server.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Staf: Sahkan Sudah Diambil';
+      }
+    }
+
+    function padamPinStaf() {
+      localStorage.removeItem('staff_pin');
+      alert('PIN staf telah dipadam dari telefon ini.');
+      if (currentOrderData) semakPesanan(currentOrderData.noOrder);
+    }
+
+    window.onload = () => {
+      const params = new URLSearchParams(window.location.search);
+      const orderParam = params.get('order');
+      if (orderParam) {
+        document.getElementById('cari-order').value = orderParam;
+        showTab('status');
+        semakPesanan(orderParam);
+      } else {
+        const last = localStorage.getItem('lastOrder');
+        if (last) document.getElementById('cari-order').value = last;
+      }
+    };
+  </script>
+</body>
+</html>
